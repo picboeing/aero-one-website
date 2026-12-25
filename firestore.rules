@@ -1,0 +1,24 @@
+// ===================================================================================
+// Aero-One WEBSITE rules — ADD these lines to the rules of your existing Training Portal
+// Firebase project (Firestore → Rules). Paste them INSIDE the block
+//     match /databases/{database}/documents { ... }
+// next to your portal's own rules. Do not delete your portal's rules.
+// Admins are the same as in the portal: users/{uid} with role "admin".
+// ===================================================================================
+
+    function aoWebAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    // Website content: anyone can read (it is the public homepage), only admins can change it.
+    match /site/{doc}    { allow read: if true; allow write: if aoWebAdmin(); }
+    match /courses/{id}  { allow read: if true; allow write: if aoWebAdmin(); }
+    match /news/{id}     { allow read: if true; allow write: if aoWebAdmin(); }
+    // Booking / contact requests from the website: anyone can send one, only admins can read them.
+    match /bookings/{id} {
+      allow create: if request.resource.data.status == 'new'
+        && request.resource.data.name is string && request.resource.data.name.size() < 120
+        && request.resource.data.keys().size() < 20;
+      allow read, update, delete: if aoWebAdmin();
+    }

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aero-One Aviation — Boeing 737 MAX Simulator Training, Dubai</title>
+  <meta name="claude:search" content="Website for a Boeing 737 MAX simulator training centre in Dubai: hero with flight-deck photo, course cards, how it works, about, news and contact sections, with a booking form and day/night switch. Navy, peach and cream brand colours. Similar to an aviation academy or flight school homepage.">
+  <meta name="description" content="Boeing 737 MAX simulator, ground and interview preparation in Dubai, for cadets through to command. Learn | Simulate | Fly.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script>try{var t=localStorage.getItem("aeroone-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="Aero-One Aviation home"><img class="logo-day" src="assets/logo-day.svg" alt="Aero-One Aviation"><img class="logo-night" src="assets/logo-night.svg" alt="Aero-One Aviation"></a>
+      <nav class="nav" id="nav">
+        <a href="#top">Home</a><a href="#courses">Courses</a><a href="#about">About</a><a href="#news">News</a><a href="#contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-outline btn-sm" href="#" data-portal>Login</a>
+        <button class="btn btn-peach btn-sm book-top" data-book>Book a session</button>
+        <button class="theme-toggle"></button>
+      </div>
+      <button class="menu-btn" id="menuBtn" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <span class="pill" data-t="heroBadge"></span>
+          <h1><span class="line" data-t="heroTitle1"></span><span class="accent" data-t="heroTitle2"></span><span class="line" data-t="heroTitle3"></span></h1>
+          <p class="lead" data-t="heroText"></p>
+          <div class="actions">
+            <button class="btn btn-peach btn-lg" data-book>Book a session</button>
+            <a class="btn btn-outline btn-lg" href="#courses">View courses</a>
+          </div>
+        </div>
+        <div class="hero-media">
+          <div class="frame"><img id="heroImg" src="assets/hero-cockpit.jpg" alt="Two pilots smiling in the seats of a Boeing 737 MAX simulator flight deck"></div>
+          <div class="float-card top"><b data-t="cardTopTitle"></b><span data-t="cardTopText"></span></div>
+          <div class="float-card bottom"><img class="mark-day" src="assets/mark-day.svg" alt=""><img class="mark-night" src="assets/mark-night.svg" alt=""><div><b data-t="cardBottomTitle"></b><span data-t="cardBottomText"></span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="courses">
+      <div class="wrap">
+        <div class="section-head"><div><div class="eyebrow">What we teach</div><h2 data-t="teachTitle"></h2></div></div>
+        <div class="course-grid" id="courseGrid"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap" style="text-align:center">
+        <div class="eyebrow">How it works</div>
+        <div class="steps" id="steps"></div>
+      </div>
+    </section>
+
+    <section class="section alt" id="about">
+      <div class="wrap about">
+        <div><div class="eyebrow">About us</div><h2 data-t="aboutTitle"></h2><p class="body" data-t="aboutText"></p></div>
+        <img id="aboutImg" src="assets/hero.jpg" alt="Aero-One Aviation training">
+      </div>
+    </section>
+
+    <section class="section" id="news">
+      <div class="wrap">
+        <div class="section-head"><div><div class="eyebrow">Latest news</div><h2 data-t="newsTitle"></h2></div><button class="link-arrow" id="allNews">View all &nbsp;&gt;</button></div>
+        <div class="news-grid" id="newsGrid"></div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="wrap">
+        <div><h2 data-t="ctaTitle"></h2><p data-t="ctaText"></p></div>
+        <button class="btn btn-navy btn-lg" data-book>Book a session</button>
+      </div>
+    </section>
+
+    <section class="section alt" id="contact">
+      <div class="wrap contact-grid">
+        <div>
+          <div class="eyebrow">Contact</div>
+          <h2>Talk to us</h2>
+          <div class="contact-list" id="contactList"></div>
+        </div>
+        <div>
+          <form id="contactForm" class="card-form">
+            <div class="grid-2">
+              <div class="field"><label for="c_name">Name</label><input id="c_name" name="name" required></div>
+              <div class="field"><label for="c_email">Email</label><input id="c_email" name="email" type="email" required></div>
+            </div>
+            <div class="field"><label for="c_phone">Phone / WhatsApp</label><input id="c_phone" name="phone"></div>
+            <div class="field"><label for="c_msg">Message</label><textarea id="c_msg" name="message" required></textarea></div>
+            <button class="btn btn-peach" type="submit">Send message</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div><img src="assets/logo-night.svg" alt="Aero-One Aviation" style="height:84px;width:auto"></div>
+        <div><h4>CONTACT</h4><div id="footContact"></div></div>
+        <div><h4>FOLLOW</h4><div id="footSocial"></div></div>
+      </div>
+      <div class="footer-bottom"><span>© <span id="year"></span> Aero-One Aviation</span><span><a href="#" data-portal>Training Portal login &nbsp;&gt;</a> &nbsp;·&nbsp; <a href="editor.html">Website editor</a></span></div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/site.js"></script>
+</body>
+</html>
