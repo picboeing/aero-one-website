@@ -411,3 +411,23 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 }
 .hero h1 .line { display: block; }
 .hero h1 .line:empty { display: none; }
+
+/* Courses: slim list (Option B) */
+.course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.course-card { display: grid; grid-template-columns: 34px minmax(0, 1fr) 18px; column-gap: 16px; align-items: center; padding: 14px 18px 14px 22px; border-radius: 12px; }
+.course-card::before { inset: 0 auto 0 0; width: 5px; height: auto; }
+.course-card img.mark { height: 30px; width: auto; margin: 0; grid-column: 1; grid-row: 1 / 4; }
+.course-card h3 { grid-column: 2; font-size: 16px; margin: 0; }
+.course-card .course-meta { grid-column: 2; margin: 2px 0 0; }
+.course-card p { grid-column: 2; font-size: 13.5px; margin: 3px 0 0; line-height: 1.4; }
+.course-card .link-arrow { grid-column: 3; grid-row: 1 / 4; font-size: 0; }
+.course-card .link-arrow::after { content: "›"; font-size: 26px; color: var(--peach); }
+#courses.section { padding: 64px 0; }
+#courses .section-head { margin-bottom: 28px; }
+@media (max-width: 760px) { .course-grid { grid-template-columns: 1fr; gap: 8px; } }
+@media (max-width: 600px) {
+  .course-card { grid-template-columns: 24px minmax(0, 1fr) 14px; column-gap: 12px; padding: 12px 14px 12px 18px; }
+  .course-card img.mark { height: 22px; }
+  .course-card h3 { font-size: 14.5px; }
+  .course-card p { font-size: 12.5px; }
+}
