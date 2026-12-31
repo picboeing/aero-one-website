@@ -27,6 +27,29 @@
   /* text blocks */
   $$("[data-t]").forEach((el) => { const v = home[el.dataset.t]; if (v != null) el.textContent = v; });
   if (home.heroImage) $("#heroImg").src = safeUrl(home.heroImage);
+
+  /* Main photo slideshow (photos added in the editor → Homepage → Main photo slideshow) */
+  (async () => {
+    let slides = [];
+    try { slides = (await Store.list("site")).filter((d) => d.type === "slide" && d.image).sort((a, b) => (a.order || 0) - (b.order || 0)); }
+    catch (e) { return; }
+    if (!slides.length) return;
+    const frame = $(".hero-media .frame");
+    frame.innerHTML = slides.map((sl, i) => `<img class="slide${i === 0 ? " on" : ""}" src="${esc(safeUrl(sl.image))}" alt="Aero-One Aviation training photo ${i + 1}">`).join("") +
+      (slides.length > 1 ? `<div class="slide-dots">${slides.map((_, i) => `<button class="${i === 0 ? "on" : ""}" data-i="${i}" aria-label="Show photo ${i + 1}"></button>`).join("")}</div>` : "");
+    if (slides.length < 2) return;
+    const pics = $$(".slide", frame), dots = $$(".slide-dots button", frame);
+    const secs = Math.min(30, Math.max(2, +home.slideSeconds || 5));
+    let cur = 0, timer;
+    const show = (n) => {
+      pics[cur].classList.remove("on"); dots[cur].classList.remove("on");
+      cur = (n + pics.length) % pics.length;
+      pics[cur].classList.add("on"); dots[cur].classList.add("on");
+    };
+    const run = () => { clearInterval(timer); timer = setInterval(() => { if (!document.hidden) show(cur + 1); }, secs * 1000); };
+    dots.forEach((d) => (d.onclick = () => { show(+d.dataset.i); run(); }));
+    run();
+  })();
   if (home.aboutImage) $("#aboutImg").src = safeUrl(home.aboutImage);
 
   /* how it works */

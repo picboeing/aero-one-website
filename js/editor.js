@@ -198,7 +198,14 @@
           ${UI.field("Small label above the headline", "heroBadge", h.heroBadge)}
           <div class="grid-3">${UI.field("Headline line 1 (navy)", "heroTitle1", h.heroTitle1)}${UI.field("Headline line 2 (peach)", "heroTitle2", h.heroTitle2)}${UI.field("Headline line 3 (navy, optional)", "heroTitle3", h.heroTitle3 || "")}</div>
           ${UI.field("Text under the headline", "heroText", h.heroText, "textarea")}
-          ${imgPick("heroImage", "Main photo")}</div>
+          ${imgPick("heroImage", "Main photo (shown when the slideshow below is empty)")}</div>
+        <div class="editor-section"><h3>Main photo slideshow</h3>
+          <p class="muted" style="margin-top:-6px">Add several photos and the homepage changes between them automatically. Change the order with the arrows. With no photos here, the main photo above is shown.</p>
+          <div id="slideList" class="slide-list"><div class="muted">Loading…</div></div>
+          <div class="grid-2" style="margin-top:14px">
+            <div class="field"><label for="slideAdd">Add photos</label><input type="file" accept="image/*" multiple id="slideAdd"><small>You can choose many photos at once. They are resized automatically. About 10 photos keeps the page fast.</small></div>
+            ${UI.field("Seconds per photo", "slideSeconds", h.slideSeconds || 5, "number", 'min="2" max="30"')}
+          </div></div>
         <div class="editor-section"><h3>Cards on the photo</h3>
           <div class="grid-2">${UI.field("Top card — title", "cardTopTitle", h.cardTopTitle)}${UI.field("Top card — text", "cardTopText", h.cardTopText)}</div>
           <div class="grid-2">${UI.field("Bottom card — title", "cardBottomTitle", h.cardBottomTitle)}${UI.field("Bottom card — text (e.g. next intake date)", "cardBottomText", h.cardBottomText)}</div></div>
@@ -212,6 +219,43 @@
         <div class="save-bar"><button class="btn btn-peach">Save homepage</button></div>
       </form>`;
     const imgs = { heroImage: h.heroImage, aboutImage: h.aboutImage };
+    /* ---- slideshow photos: one document each in the "site" collection (keeps every photo under the size limit) ---- */
+    const loadSlides = async () => (await Store.list("site")).filter((d) => d.type === "slide" && d.image).sort((a, b) => (a.order || 0) - (b.order || 0));
+    const drawSlides = async () => {
+      const box = $("#slideList", el);
+      let sl = [];
+      try { sl = await loadSlides(); } catch (err) { box.innerHTML = `<div class="err-box">${esc(errMsg(err))}</div>`; return; }
+      box.innerHTML = sl.length ? sl.map((s, i) => `<div class="slide-thumb"><img src="${esc(UI.safeUrl(s.image))}" alt="Photo ${i + 1}"><span class="num">${i + 1}</span>
+          <div class="slide-acts"><button type="button" data-sl="${i}" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="Move earlier">←</button><button type="button" data-sl="${i}" data-d="1" ${i === sl.length - 1 ? "disabled" : ""} aria-label="Move later">→</button><button type="button" class="del" data-sdel="${esc(s.id)}" aria-label="Remove photo">✕</button></div></div>`).join("")
+        : `<div class="empty">No slideshow photos yet — the main photo above is shown.</div>`;
+      $$("[data-sl]", box).forEach((b) => (b.onclick = async () => {
+        const i = +b.dataset.sl, j = i + +b.dataset.d;
+        try { await Promise.all([Store.update("site", sl[i].id, { order: j }), Store.update("site", sl[j].id, { order: i })]); drawSlides(); } catch (err) { fail(err); }
+      }));
+      $$("[data-sdel]", box).forEach((b) => (b.onclick = async () => {
+        if (!(await UI.confirm("Remove this photo from the slideshow?", "Remove"))) return;
+        try { await Store.remove("site", b.dataset.sdel); UI.toast("Photo removed — live now"); drawSlides(); } catch (err) { fail(err); }
+      }));
+    };
+    drawSlides();
+    $("#slideAdd", el).onchange = async (ev) => {
+      const files = Array.from(ev.target.files || []);
+      if (!files.length) return;
+      let start = 0;
+      try { const cur = await loadSlides(); start = cur.length ? Math.max(...cur.map((s) => s.order || 0)) + 1 : 0; } catch (err) { /* empty */ }
+      let done = 0;
+      for (const [k, f] of files.entries()) {
+        UI.toast(`Uploading photo ${k + 1} of ${files.length}…`);
+        try {
+          const image = await UI.compressImage(f, 1600, 0.78);
+          await Store.set("site", "slide_" + Date.now().toString(36) + k, { type: "slide", image, order: start + k }, false);
+          done++;
+        } catch (err) { fail(err); }
+      }
+      ev.target.value = "";
+      if (done) UI.toast(done === 1 ? "Photo added — live now" : `${done} photos added — live now`);
+      drawSlides();
+    };
     $$("[data-img]", el).forEach((inp) => (inp.onchange = async () => {
       try { const url = await UI.compressImage(inp.files[0]); imgs[inp.dataset.img] = url; $("#prev_" + inp.dataset.img).src = url; }
       catch (e) { UI.toast(e.message, true); }
